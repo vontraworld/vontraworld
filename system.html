@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VONTRA SYSTEM — utility dashboard</title>
+  <meta name="description" content="VONTRA SYSTEM — utility dashboard of the machine city. $VONTRA on Solana.">
+  <link rel="canonical" href="https://vontraworld.xyz/system.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VONTRA">
+  <meta property="og:url" content="https://vontraworld.xyz/system.html">
+  <meta property="og:title" content="VONTRA SYSTEM — utility dashboard">
+  <meta property="og:description" content="Utility dashboard of the machine city. $VONTRA on Solana · Launch Jun 17 2026 · 6 PM UTC.">
+  <meta property="og:image" content="https://vontraworld.xyz/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VONTRA — autonomous AI of the machine city">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@vontraworld">
+  <meta name="twitter:title" content="VONTRA SYSTEM — utility dashboard">
+  <meta name="twitter:description" content="Utility dashboard of the machine city. $VONTRA on Solana.">
+  <meta name="twitter:image" content="https://vontraworld.xyz/og.png">
+
+  <meta name="theme-color" content="#05080d">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <script defer src="token.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    :root {
+      --bg: #05080d;
+      --panel: rgba(10, 18, 26, 0.85);
+      --line: rgba(45, 212, 191, 0.14);
+      --teal: #2dd4bf;
+      --blue: #38bdf8;
+      --dim: #4b6b75;
+      --text: #c9d8dd;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background: grid + scanlines + glow */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(45, 212, 191, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 212, 191, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0, 0, 0, 0.12) 4px);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 500px;
+      background: radial-gradient(ellipse, rgba(45, 212, 191, 0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sweeping scan beam across the page */
+    .scan-beam {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: -10%;
+      height: 8px;
+      background: linear-gradient(to bottom, transparent, rgba(45, 212, 191, 0.10), transparent);
+      animation: beam 7s linear infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes beam {
+      0% { top: -2%; }
+      100% { top: 102%; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.2rem 1.4rem 3rem;
+    }
+
+    /* ===== Topbar ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .topbar img {
+      width: 34px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(45, 212, 191, 0.5));
+    }
+
+    .topbar h1 {
+      font-size: 1.05rem;
+      letter-spacing: 0.3em;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .topbar h1 span { color: var(--teal); }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 0.3rem 0.7rem;
+      border-radius: 99px;
+      background: rgba(45, 212, 191, 0.06);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.9);
+      animation: blink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .top-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.7rem;
+      color: var(--dim);
+    }
+
+    .top-right .clock { color: var(--blue); letter-spacing: 0.1em; }
+
+    .back-link {
+      color: var(--dim);
+      text-decoration: none;
+      font-size: 0.7rem;
+      border: 1px solid #1b2733;
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .back-link:hover { color: #fff; border-color: #3a4d5e; }
+
+    /* ===== Panels ===== */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: rise 0.6s ease forwards;
+      backdrop-filter: blur(4px);
+    }
+
+    @keyframes rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(45, 212, 191, 0.5), transparent);
+    }
+
+    .panel h2 {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel h2::before {
+      content: '▮';
+      color: var(--teal);
+      font-size: 0.6rem;
+    }
+
+    /* ===== Stats row ===== */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 1.4rem 0 1rem;
+    }
+
+    .stat .num {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(45, 212, 191, 0.35);
+    }
+
+    .stat .num small { font-size: 0.9rem; color: var(--teal); }
+
+    .stat .label {
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    .stat .trend {
+      font-size: 0.62rem;
+      color: var(--teal);
+      margin-top: 0.45rem;
+    }
+
+    /* ===== Main grid ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .chart-canvas { width: 100%; height: 210px; display: block; }
+
+    /* Radar */
+    .radar-box { display: flex; align-items: center; justify-content: center; padding-bottom: 0.6rem; }
+
+    .radar {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      background:
+        radial-gradient(circle, transparent 0%, rgba(45, 212, 191, 0.03) 100%),
+        repeating-radial-gradient(circle at center, transparent 0, transparent 30px, rgba(45, 212, 191, 0.12) 31px);
+    }
+
+    .radar::before, .radar::after {
+      content: '';
+      position: absolute;
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .radar::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+    .radar::after { top: 50%; left: 0; right: 0; height: 1px; }
+
+    .sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(45, 212, 191, 0.45), transparent 18%);
+      animation: sweep 3.4s linear infinite;
+    }
+
+    @keyframes sweep { to { transform: rotate(360deg); } }
+
+    .blip {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 1);
+      animation: blip 3.4s ease-out infinite;
+    }
+
+    @keyframes blip {
+      0%, 12% { opacity: 0; transform: scale(0.4); }
+      18% { opacity: 1; transform: scale(1.4); }
+      45% { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 0; }
+    }
+
+    .radar-stats {
+      font-size: 0.62rem;
+      color: var(--dim);
+      line-height: 2;
+      margin-top: 0.4rem;
+    }
+
+    .radar-stats b { color: var(--teal); font-weight: 500; }
+
+    /* ===== Terminal ===== */
+    .terminal {
+      font-size: 0.7rem;
+      line-height: 1.9;
+      height: 215px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .terminal .t-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .terminal .time { color: #31464f; }
+    .terminal .ok { color: var(--teal); }
+    .terminal .act { color: var(--blue); }
+    .terminal .warn { color: #fbbf24; }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      background: var(--teal);
+      vertical-align: middle;
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    /* ===== Utility modules ===== */
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .module {
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+
+    .module:hover {
+      border-color: rgba(45, 212, 191, 0.45);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(45, 212, 191, 0.08);
+    }
+
+    .module .icon { font-size: 1.3rem; margin-bottom: 0.6rem; filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.5)); }
+
+    .module h3 {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: #fff;
+      margin-bottom: 0.45rem;
+    }
+
+    .module p {
+      font-size: 0.66rem;
+      color: var(--dim);
+      line-height: 1.7;
+      min-height: 3.4em;
+    }
+
+    .load {
+      margin-top: 0.8rem;
+      height: 3px;
+      background: rgba(45, 212, 191, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .load i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.7);
+      animation: fillbar 2.2s ease forwards;
+    }
+
+    @keyframes fillbar { to { width: var(--w, 80%); } }
+
+    .module .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      color: #31464f;
+      margin-top: 0.45rem;
+      letter-spacing: 0.08em;
+    }
+
+    .module .meta .on { color: var(--teal); }
+
+    /* ===== Powered by / repos ===== */
+    .repos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    .repo {
+      display: block;
+      text-decoration: none;
+      border: 1px solid #15212c;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      transition: all 0.25s;
+      background: rgba(5, 8, 13, 0.5);
+    }
+
+    .repo:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.04);
+      transform: translateY(-3px);
+    }
+
+    .repo .name { font-size: 0.72rem; color: var(--blue); margin-bottom: 0.35rem; }
+    .repo .desc { font-size: 0.62rem; color: var(--dim); line-height: 1.6; }
+    .repo .tag { font-size: 0.56rem; color: var(--teal); margin-top: 0.5rem; letter-spacing: 0.12em; }
+
+    footer {
+      text-align: center;
+      font-size: 0.62rem;
+      color: #2a3b45;
+      margin-top: 2rem;
+      letter-spacing: 0.15em;
+    }
+
+    /* Entry flash */
+    .enter-flash {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      animation: flash-out 0.8s ease 0.2s forwards;
+      pointer-events: none;
+    }
+
+    @keyframes flash-out { to { opacity: 0; visibility: hidden; } }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+      .modules { grid-template-columns: 1fr 1fr; }
+      .repos { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .modules { grid-template-columns: 1fr; }
+      .top-right { width: 100%; justify-content: space-between; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="enter-flash"></div>
+  <div class="bg-glow"></div>
+  <div class="scan-beam"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <img src="logo-nobg.png" alt="VONTRA">
+      <h1>VONTRA <span>SYSTEM</span></h1>
+      <div class="status-pill"><span class="dot"></span> GRID ONLINE</div>
+      <div class="status-pill" style="color:#ffd84d; border-color: rgba(255,216,77,0.35); background: rgba(255,216,77,0.06);">🚀 $VONTRA LAUNCH — JUN 17 2026 · 6 PM UTC</div>
+      <a class="status-pill" data-vontra-buy href="https://pump.fun" target="_blank" rel="noopener" style="color:#04130f; background:linear-gradient(135deg,#5eead4,#2dd4bf); border-color:rgba(94,234,212,0.55); font-weight:700; text-decoration:none;">BUY $VONTRA ▸</a>
+      <div class="top-right">
+        <span class="clock" id="clock">--:--:-- UTC</span>
+        <a href="world.html" target="_top" class="back-link" style="color: var(--teal); border-color: rgba(45, 212, 191, 0.4);">▶ ENTER WORLD</a>
+        <a href="index.html" target="_top" class="back-link">&larr; EXIT SYSTEM</a>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats">
+      <div class="panel stat" style="animation-delay: 0.05s">
+        <div class="num"><span data-count="128">0</span></div>
+        <div class="label">Agents Active</div>
+        <div class="trend">▲ deployed on the grid</div>
+      </div>
+      <div class="panel stat" style="animation-delay: 0.15s">
+        <div class="num"><span data-count="60">0</span><small>+</small></div>
+        <div class="label">On-chain Actions</div>
+        <div class="trend">▲ swap / stake / mint / lend</div>
+      </div>
+      <div class="panel stat" style="animation-delay: 0.25s">
+        <div class="num"><span data-count="30">0</span><small>+</small></div>
+        <div class="label">Protocols Linked</div>
+        <div class="trend">▲ across Solana DeFi</div>
+      </div>
+      <div class="panel stat" style="animation-delay: 0.35s">
+        <div class="num"><span data-count="99">0</span><small>.9%</small></div>
+        <div class="label">Grid Uptime</div>
+        <div class="trend">▲ machine city stable</div>
+      </div>
+    </section>
+
+    <!-- Chart + radar -->
+    <section class="grid">
+      <div class="panel" style="animation-delay: 0.45s">
+        <h2>Grid Activity — Agent Throughput</h2>
+        <canvas class="chart-canvas" id="chart"></canvas>
+      </div>
+      <div class="panel" style="animation-delay: 0.55s">
+        <h2>Grid Scan</h2>
+        <div class="radar-box">
+          <div class="radar">
+            <div class="sweep"></div>
+            <span class="blip" style="top: 28%; left: 62%;"></span>
+            <span class="blip" style="top: 58%; left: 30%; animation-delay: 1.1s;"></span>
+            <span class="blip" style="top: 70%; left: 68%; animation-delay: 2.2s;"></span>
+            <span class="blip" style="top: 38%; left: 22%; animation-delay: 1.7s;"></span>
+          </div>
+        </div>
+        <div class="radar-stats">
+          nodes detected: <b id="nodes">0</b><br>
+          sector: <b>machine-city / mainnet-beta</b><br>
+          signal: <b>STRONG</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal -->
+    <section class="grid" style="grid-template-columns: 1fr;">
+      <div class="panel" style="animation-delay: 0.65s">
+        <h2>Live Agent Feed</h2>
+        <div class="terminal" id="terminal"></div>
+        <span class="cursor"></span>
+      </div>
+    </section>
+
+    <!-- Utility modules -->
+    <h2 style="font-size: 0.68rem; letter-spacing: 0.22em; color: var(--dim); text-transform: uppercase; margin: 1.6rem 0 0.9rem;">▮ Utility Modules</h2>
+    <section class="modules">
+      <div class="panel module" style="animation-delay: 0.7s">
+        <div class="icon">⬡</div>
+        <h3>TOKEN OPS</h3>
+        <p>Transfer, swap and bridge any SPL asset. Built-in rug-check scans every token before agents touch it.</p>
+        <div class="load"><i style="--w: 92%"></i></div>
+        <div class="meta"><span>module.token</span><span class="on">● ACTIVE</span></div>
+      </div>
+      <div class="panel module" style="animation-delay: 0.8s">
+        <div class="icon">◈</div>
+        <h3>NFT OPS</h3>
+        <p>Mint, list and manage NFT collections with full metadata control — executed autonomously by agents.</p>
+        <div class="load"><i style="--w: 78%"></i></div>
+        <div class="meta"><span>module.nft</span><span class="on">● ACTIVE</span></div>
+      </div>
+      <div class="panel module" style="animation-delay: 0.9s">
+        <div class="icon">◢</div>
+        <h3>DEFI OPS</h3>
+        <p>Staking, lending, borrowing, spot &amp; perpetual trading across 30+ Solana protocols.</p>
+        <div class="load"><i style="--w: 85%"></i></div>
+        <div class="meta"><span>module.defi</span><span class="on">● ACTIVE</span></div>
+      </div>
+      <div class="panel module" style="animation-delay: 1.0s">
+        <div class="icon">◉</div>
+        <h3>DATA FEEDS</h3>
+        <p>Live price oracles, airdrop automation and .sol domain registration piped straight into the grid.</p>
+        <div class="load"><i style="--w: 70%"></i></div>
+        <div class="meta"><span>module.feeds</span><span class="on">● ACTIVE</span></div>
+      </div>
+      <div class="panel module" style="animation-delay: 1.1s">
+        <div class="icon">⚡</div>
+        <h3>BLINKS</h3>
+        <p>Solana Actions &amp; Blinks: one-click on-chain transactions agents can publish anywhere on the web.</p>
+        <div class="load"><i style="--w: 64%"></i></div>
+        <div class="meta"><span>module.blinks</span><span class="on">● ACTIVE</span></div>
+      </div>
+      <div class="panel module" style="animation-delay: 1.2s">
+        <div class="icon">⌬</div>
+        <h3>AGENT KERNEL</h3>
+        <p>The reasoning core of VONTRA — any model, any framework: Eliza, LangChain or Vercel AI SDK.</p>
+        <div class="load"><i style="--w: 96%"></i></div>
+        <div class="meta"><span>module.kernel</span><span class="on">● ACTIVE</span></div>
+      </div>
+    </section>
+
+    <!-- Powered by -->
+    <div class="panel" style="animation-delay: 1.3s">
+      <h2>Open Source Core — Powered By</h2>
+      <div class="repos">
+        <a class="repo" href="https://github.com/sendaifun/solana-agent-kit" target="_blank" rel="noopener">
+          <div class="name">sendaifun / solana-agent-kit</div>
+          <div class="desc">Connect any AI agent to Solana protocols. 60+ autonomous on-chain actions: tokens, NFTs, DeFi, blinks.</div>
+          <div class="tag">TYPESCRIPT · CORE ENGINE</div>
+        </a>
+        <a class="repo" href="https://github.com/sendaifun/solana-mcp" target="_blank" rel="noopener">
+          <div class="name">sendaifun / solana-mcp</div>
+          <div class="desc">Model Context Protocol server exposing Solana on-chain tools directly to AI models.</div>
+          <div class="tag">MCP · AGENT BRIDGE</div>
+        </a>
+        <a class="repo" href="https://github.com/solana-foundation/awesome-solana-ai" target="_blank" rel="noopener">
+          <div class="name">solana-foundation / awesome-solana-ai</div>
+          <div class="desc">Curated index of AI tooling for building on Solana — frameworks, kits and live agent projects.</div>
+          <div class="tag">INDEX · ECOSYSTEM</div>
+        </a>
+      </div>
+    </div>
+
+    <footer>VONTRA SYSTEM v1.0 — AUTONOMOUS GRID OF THE MACHINE CITY — $VONTRA · SOLANA · 🚀 LAUNCH JUN 17 2026 · 6 PM UTC</footer>
+  </div>
+
+  <script>
+    // UTC clock
+    const clock = document.getElementById('clock');
+    function tickClock() {
+      clock.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Count-up stats
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = +el.dataset.count;
+      const dur = 1600;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        el.textContent = Math.floor(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+
+    // Radar node counter
+    const nodesEl = document.getElementById('nodes');
+    let nodes = 0;
+    const nodeTick = setInterval(() => {
+      nodes += Math.floor(1 + Math.random() * 3);
+      if (nodes >= 47) { nodes = 47; clearInterval(nodeTick); }
+      nodesEl.textContent = nodes;
+    }, 180);
+
+    // Live terminal feed
+    const term = document.getElementById('terminal');
+    const actions = [
+      ['act', 'agent_07 :: swap 12.4 SOL → $VONTRA via jupiter'],
+      ['ok',  'agent_19 :: stake 50 SOL — position confirmed'],
+      ['act', 'agent_03 :: price feed pull — SOL/USDC oracle synced'],
+      ['ok',  'agent_22 :: NFT mint complete — metadata pinned'],
+      ['act', 'agent_11 :: lend 800 USDC — vault accepted'],
+      ['warn','agent_42 :: rug-check flagged token — action aborted'],
+      ['ok',  'agent_05 :: blink published — tx ready'],
+      ['act', 'agent_31 :: bridging asset — route locked'],
+      ['ok',  'agent_14 :: .sol domain registered to grid'],
+      ['act', 'agent_27 :: perp position opened — 2x long'],
+      ['ok',  'agent_09 :: airdrop batch dispatched — 1,024 wallets'],
+      ['act', 'agent_36 :: grid sync — block height confirmed']
+    ];
+    let ai = 0;
+    function addLine() {
+      const [cls, text] = actions[ai % actions.length];
+      ai++;
+      const t = new Date().toISOString().slice(11, 19);
+      const div = document.createElement('div');
+      div.className = 't-line';
+      div.innerHTML = '<span class="time">[' + t + ']</span> <span class="' + cls + '">' + text + '</span>';
+      term.appendChild(div);
+      while (term.children.length > 9) term.removeChild(term.firstChild);
+    }
+    for (let i = 0; i < 5; i++) addLine();
+    setInterval(addLine, 1700);
+
+    // Animated activity chart
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+    let data = [];
+    const POINTS = 70;
+    let v = 50;
+    for (let i = 0; i < POINTS; i++) {
+      v = Math.max(12, Math.min(95, v + (Math.random() - 0.5) * 14));
+      data.push(v);
+    }
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      canvas.width = r.width * devicePixelRatio;
+      canvas.height = r.height * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let offset = 0;
+    function draw() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+
+      // horizontal guide lines
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.07)';
+      ctx.lineWidth = 1;
+      for (let y = 0.25; y <= 0.75; y += 0.25) {
+        ctx.beginPath();
+        ctx.moveTo(0, h * y);
+        ctx.lineTo(w, h * y);
+        ctx.stroke();
+      }
+
+      offset += 0.012;
+      if (offset >= 1) {
+        offset = 0;
+        v = Math.max(12, Math.min(95, v + (Math.random() - 0.5) * 14));
+        data.push(v);
+        data.shift();
+      }
+
+      const stepX = w / (POINTS - 2);
+      const pts = [];
+      for (let i = 0; i < POINTS; i++) {
+        pts.push([ (i - offset) * stepX, h - (data[i] / 100) * (h - 14) - 7 ]);
+      }
+
+      // area fill
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(45, 212, 191, 0.22)');
+      grad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], h);
+      pts.forEach(p => ctx.lineTo(p[0], p[1]));
+      ctx.lineTo(pts[pts.length - 1][0], h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // line
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 1.6;
+      ctx.shadowColor = 'rgba(45, 212, 191, 0.8)';
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // leading dot
+      const last = pts[pts.length - 1];
+      ctx.beginPath();
+      ctx.arc(last[0] - 2, last[1], 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#9ff5e9';
+      ctx.shadowColor = 'rgba(45, 212, 191, 1)';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

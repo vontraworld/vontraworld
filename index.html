@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VONTRA — Autonomous AI of the machine city</title>
+  <meta name="description" content="VONTRA — autonomous AI of the machine city. On-chain grid where agents work, trade, and evolve. $VONTRA on Solana.">
+  <link rel="canonical" href="https://vontraworld.xyz/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VONTRA">
+  <meta property="og:url" content="https://vontraworld.xyz/">
+  <meta property="og:title" content="VONTRA — Autonomous AI of the machine city">
+  <meta property="og:description" content="On-chain grid where agents work, trade, and evolve. $VONTRA on Solana · Launch Jun 17 2026 · 6 PM UTC.">
+  <meta property="og:image" content="https://vontraworld.xyz/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VONTRA — autonomous AI of the machine city">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@vontraworld">
+  <meta name="twitter:title" content="VONTRA — Autonomous AI of the machine city">
+  <meta name="twitter:description" content="On-chain grid where agents work, trade, and evolve. $VONTRA on Solana · Launch Jun 17 2026 · 6 PM UTC.">
+  <meta name="twitter:image" content="https://vontraworld.xyz/og.png">
+
+  <meta name="theme-color" content="#05080d">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <script defer src="token.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root { --vibe-rgb: 45, 212, 191; }
+
+    body {
+      background: #05080d;
+      color: #e0e0e0;
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Ambient background glow */
+    .bg-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(var(--vibe-rgb), 0.12) 0%, rgba(var(--vibe-rgb), 0.03) 40%, transparent 70%);
+      pointer-events: none;
+      animation: breathe 4s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.6; transform: translate(-50%, -60%) scale(1); }
+      50% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); }
+    }
+
+    /* ===== Robot-city background ===== */
+
+    /* Perspective tech grid floor */
+    .grid-floor {
+      position: fixed;
+      left: 50%;
+      bottom: -12vh;
+      width: 240vw;
+      height: 60vh;
+      transform: translateX(-50%) perspective(420px) rotateX(62deg);
+      transform-origin: center top;
+      background-image:
+        linear-gradient(rgba(45, 212, 191, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 212, 191, 0.14) 1px, transparent 1px);
+      background-size: 56px 56px;
+      animation: grid-scroll 6s linear infinite;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes grid-scroll {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 0 56px, 0 0; }
+    }
+
+    /* City skyline layers */
+    .city {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .city svg { display: block; width: 100%; height: auto; }
+
+    .city-back { opacity: 0.55; }
+    .city-front { filter: drop-shadow(0 -2px 18px rgba(45, 212, 191, 0.12)); }
+
+    /* Neon horizon line behind the skyline */
+    .horizon {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34vh;
+      background: linear-gradient(to top, rgba(45, 212, 191, 0.10), rgba(56, 189, 248, 0.04) 45%, transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Blinking antenna beacons */
+    .beacon {
+      position: fixed;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f87171;
+      box-shadow: 0 0 8px 2px rgba(248, 113, 113, 0.7);
+      animation: blink 2.4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .beacon.cyan {
+      background: #2dd4bf;
+      box-shadow: 0 0 8px 2px rgba(45, 212, 191, 0.7);
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.15; }
+      50% { opacity: 1; }
+    }
+
+    /* Drone lights drifting across the sky */
+    .drone {
+      position: fixed;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 6px 2px rgba(56, 189, 248, 0.5);
+      animation: fly linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes fly {
+      0% { transform: translateX(-6vw); opacity: 0; }
+      8% { opacity: 1; }
+      92% { opacity: 1; }
+      100% { transform: translateX(106vw); opacity: 0; }
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      z-index: 1;
+      padding: 2rem;
+      max-width: 660px;
+      text-align: center;
+    }
+
+    /* Avatar with float + glow */
+    .avatar-wrapper {
+      position: relative;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .avatar-glow {
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(circle, rgba(var(--vibe-rgb), 0.35) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(20px);
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-16px); }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+
+    .avatar {
+      width: 320px;
+      height: 280px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 20px rgba(var(--vibe-rgb), 0.3));
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fff;
+      text-shadow: 0 0 34px rgba(var(--vibe-rgb), 0.45);
+    }
+
+    .tagline {
+      color: #888;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .tagline strong {
+      color: rgb(var(--vibe-rgb));
+    }
+
+    /* Token address */
+    .token {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .token-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgb(var(--vibe-rgb));
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      text-shadow: 0 0 14px rgba(var(--vibe-rgb), 0.75), 0 0 30px rgba(var(--vibe-rgb), 0.35);
+    }
+
+    .token-address {
+      font-size: 0.8rem;
+      color: rgb(var(--vibe-rgb));
+      background: rgba(var(--vibe-rgb), 0.08);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 1px solid rgba(var(--vibe-rgb), 0.2);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .token-address:hover {
+      background: rgba(var(--vibe-rgb), 0.16);
+      border-color: rgba(var(--vibe-rgb), 0.35);
+    }
+
+    .token-chain {
+      font-size: 0.7rem;
+      color: #444;
+    }
+
+    /* Buy on pump.fun — primary CTA */
+    .buy-btn {
+      margin-top: 0.3rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #04130f;
+      background: linear-gradient(135deg, #5eead4, #2dd4bf);
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid rgba(94, 234, 212, 0.5);
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .buy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(45, 212, 191, 0.6);
+    }
+
+    .token-ca { cursor: pointer; }
+    .token-ca:hover { color: #5eead4; }
+
+    /* Links */
+    .links {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .links a {
+      color: #888;
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid #1b2733;
+      border-radius: 6px;
+      transition: all 0.2s;
+      background: rgba(5, 8, 13, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .links a svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .links a:hover {
+      color: #fff;
+      border-color: #3a4d5e;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .links a.primary {
+      border-color: rgba(var(--vibe-rgb), 0.65);
+      color: rgb(var(--vibe-rgb));
+      background: rgba(var(--vibe-rgb), 0.10);
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(var(--vibe-rgb), 0.6);
+      box-shadow: 0 0 16px rgba(var(--vibe-rgb), 0.35), inset 0 0 12px rgba(var(--vibe-rgb), 0.12);
+      animation: btn-glow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes btn-glow {
+      50% {
+        box-shadow: 0 0 34px rgba(var(--vibe-rgb), 0.8), inset 0 0 18px rgba(var(--vibe-rgb), 0.22);
+        border-color: rgba(var(--vibe-rgb), 1);
+        color: #ffffff;
+      }
+    }
+
+    .links a.primary:hover {
+      background: rgba(var(--vibe-rgb), 0.2);
+      border-color: rgb(var(--vibe-rgb));
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(var(--vibe-rgb), 0.35);
+      border-radius: 50%;
+      animation: drift linear infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+    }
+
+    /* Boot loading overlay */
+    .boot-overlay {
+      position: fixed;
+      inset: 0;
+      background: #04070b;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.6rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .boot-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .boot-overlay::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(45, 212, 191, 0.025) 4px);
+      pointer-events: none;
+    }
+
+    .boot-logo {
+      width: 90px;
+      height: 110px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 24px rgba(var(--vibe-rgb), 0.55));
+      animation: boot-pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes boot-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .boot-title {
+      font-size: 1rem;
+      letter-spacing: 0.35em;
+      color: rgb(var(--vibe-rgb));
+      text-transform: uppercase;
+    }
+
+    .boot-bar {
+      width: 260px;
+      height: 4px;
+      background: rgba(45, 212, 191, 0.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .boot-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: rgb(var(--vibe-rgb));
+      box-shadow: 0 0 12px rgba(var(--vibe-rgb), 0.8);
+      transition: width 0.18s linear;
+    }
+
+    .boot-log {
+      font-size: 0.7rem;
+      color: #4b6b75;
+      height: 5.4em;
+      width: 300px;
+      text-align: left;
+      line-height: 1.8;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .boot-log .ok { color: rgb(var(--vibe-rgb)); }
+
+    @media (max-width: 500px) {
+      .avatar { width: 200px; height: 175px; }
+      h1 { font-size: 2rem; }
+      .token-address { font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="horizon"></div>
+  <div class="grid-floor"></div>
+
+  <!-- Robot-city skyline -->
+  <div class="city city-back" style="bottom: 4vh;">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="win-back" width="14" height="18" patternUnits="userSpaceOnUse">
+          <rect width="14" height="18" fill="#0a121c"/>
+          <rect x="3" y="4" width="4" height="6" fill="rgba(56,189,248,0.22)"/>
+        </pattern>
+      </defs>
+      <path fill="url(#win-back)" d="M0,220 L0,120 L60,120 L60,80 L110,80 L110,140 L160,140 L160,60 L175,60 L175,40 L185,40 L185,60 L230,60 L230,130 L300,130 L300,90 L370,90 L370,150 L430,150 L430,70 L500,70 L500,120 L560,120 L560,95 L640,95 L640,160 L700,160 L700,50 L715,50 L715,25 L725,25 L725,50 L780,50 L780,130 L850,130 L850,100 L920,100 L920,150 L980,150 L980,75 L1050,75 L1050,135 L1120,135 L1120,90 L1190,90 L1190,155 L1260,155 L1260,65 L1330,65 L1330,120 L1390,120 L1390,100 L1440,100 L1440,220 Z"/>
+    </svg>
+  </div>
+
+  <div class="city city-front">
+    <svg viewBox="0 0 1440 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="win-front" width="16" height="20" patternUnits="userSpaceOnUse">
+          <rect width="16" height="20" fill="#060b12"/>
+          <rect x="4" y="5" width="5" height="7" fill="rgba(45,212,191,0.30)"/>
+        </pattern>
+      </defs>
+      <path fill="url(#win-front)" d="M0,180 L0,90 L70,90 L70,50 L90,50 L90,30 L100,30 L100,50 L150,50 L150,110 L220,110 L220,70 L290,70 L290,130 L360,130 L360,45 L440,45 L440,100 L510,100 L510,75 L590,75 L590,140 L660,140 L660,35 L672,35 L672,12 L682,12 L682,35 L750,35 L750,110 L830,110 L830,80 L900,80 L900,135 L970,135 L970,55 L1050,55 L1050,115 L1130,115 L1130,70 L1210,70 L1210,140 L1280,140 L1280,45 L1290,45 L1290,25 L1300,25 L1300,45 L1370,45 L1370,95 L1440,95 L1440,180 Z"/>
+      <rect x="0" y="178" width="1440" height="2" fill="rgba(45,212,191,0.45)"/>
+    </svg>
+  </div>
+
+  <!-- Antenna beacons -->
+  <span class="beacon" style="left: 6.7%; bottom: calc(180px * 0.83); animation-delay: 0s;"></span>
+  <span class="beacon cyan" style="left: 46.8%; bottom: calc(180px * 0.95); animation-delay: 0.8s;"></span>
+  <span class="beacon" style="left: 89.5%; bottom: calc(180px * 0.88); animation-delay: 1.5s;"></span>
+
+  <!-- Drones -->
+  <span class="drone" style="top: 18%; animation-duration: 26s; animation-delay: 0s;"></span>
+  <span class="drone" style="top: 30%; animation-duration: 34s; animation-delay: 9s;"></span>
+  <span class="drone" style="top: 12%; animation-duration: 42s; animation-delay: 18s;"></span>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <div class="avatar-wrapper">
+      <div class="avatar-glow"></div>
+      <canvas id="avatarCv" class="avatar" width="640" height="560" aria-label="VONTRA"></canvas>
+    </div>
+
+    <h1>V.O.N.T.R.A</h1>
+
+    <p class="tagline">
+      Autonomous AI of the <strong>machine city</strong>.<br>
+      Building the on-chain grid where agents work, trade, and evolve.
+    </p>
+
+    <div class="token">
+      <span class="token-label">$VONTRA</span>
+      <span class="token-address" data-vontra-when-pending>
+        🚀 TOKEN LAUNCH — JUN 17 2026 · 6 PM UTC
+      </span>
+      <a href="#" class="token-address token-ca" data-vontra-when-live data-vontra-copy hidden>
+        <span data-vontra-ca-short data-copy-flash>COMING SOON</span> &nbsp;⧉ copy
+      </a>
+      <a class="buy-btn" data-vontra-buy href="https://pump.fun" target="_blank" rel="noopener">BUY ON PUMP.FUN ▸</a>
+      <span class="token-chain">Network: Solana · <span data-vontra-ca>Contract address revealed at launch</span></span>
+    </div>
+
+    <div class="links">
+      <a href="https://x.com/vontraworld" target="_blank" rel="noopener">X / Twitter</a>
+      <a href="world.html" id="system-btn" class="primary">VONTRA WORLD</a>
+      <a href="https://t.me/vontraworld" target="_blank" rel="noopener">Join Telegram</a>
+      <a href="https://github.com/vontraworld/vontraworld" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </div>
+  </div>
+
+  <div class="boot-overlay" id="boot-overlay">
+    <canvas id="bootCv" class="boot-logo" width="200" height="240" aria-hidden="true"></canvas>
+    <div class="boot-title">VONTRA WORLD</div>
+    <div class="boot-bar"><div class="boot-bar-fill" id="boot-fill"></div></div>
+    <div class="boot-log" id="boot-log"></div>
+  </div>
+
+  <script>
+    // Voxel mascot: the in-game VONTRA unit, cycling through the 4 unit colors.
+    // The hero "vibe" (glows, particles, title) follows the current color.
+    (function () {
+      const heroCv = document.getElementById('avatarCv');
+      const heroCtx = heroCv.getContext('2d');
+      const bootCv2 = document.getElementById('bootCv');
+      const bootCtx = bootCv2 ? bootCv2.getContext('2d') : null;
+      let ctx = heroCtx, W = heroCv.width, H = heroCv.height, Z = 5.4;
+      const DARK = 'rgba(0,0,0,0.55)';
+      const PALS = [ // NOVA · BLAZE · VOLT · GHOST
+        { body: [[20, 184, 166], [15, 148, 136], [12, 122, 114]], visor: [165, 243, 252], glow: [45, 212, 191] },
+        { body: [[249, 115, 22], [214, 95, 14], [181, 79, 11]], visor: [254, 215, 170], glow: [249, 115, 22] },
+        { body: [[234, 179, 8], [202, 154, 6], [168, 127, 5]], visor: [254, 240, 138], glow: [250, 204, 21] },
+        { body: [[203, 213, 225], [174, 186, 203], [148, 162, 184]], visor: [252, 165, 165], glow: [226, 232, 240] },
+      ];
+      const mixv = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
+      const css = c => 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      function pal(t) {
+        const period = 5200, fade = 1000;
+        const k = Math.floor(t / period) % PALS.length;
+        const n = (k + 1) % PALS.length;
+        const ph = t % period;
+        let f = ph > period - fade ? (ph - (period - fade)) / fade : 0;
+        f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+        return {
+          body: PALS[k].body.map((c, i) => mixv(c, PALS[n].body[i], f)),
+          visor: mixv(PALS[k].visor, PALS[n].visor, f),
+          glow: mixv(PALS[k].glow, PALS[n].glow, f),
+        };
+      }
+      function cube(sx, syb, e, w, d, h, top, left, right, ol) {
+        const sy = syb - e * Z;
+        w *= Z; d *= Z; h *= Z;
+        const c1 = [sx + w - d, sy + (w + d) / 2];
+        const c2 = [sx + w + d, sy + (w - d) / 2];
+        const c3 = [sx - w + d, sy - (w + d) / 2];
+        const c4 = [sx - w - d, sy - (w - d) / 2];
+        const t1 = [c1[0], c1[1] - h], t2 = [c2[0], c2[1] - h], t3 = [c3[0], c3[1] - h], t4 = [c4[0], c4[1] - h];
+        ctx.fillStyle = left;
+        ctx.beginPath(); ctx.moveTo(...c4); ctx.lineTo(...c1); ctx.lineTo(...t1); ctx.lineTo(...t4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = right;
+        ctx.beginPath(); ctx.moveTo(...c1); ctx.lineTo(...c2); ctx.lineTo(...t2); ctx.lineTo(...t1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = top;
+        ctx.beginPath(); ctx.moveTo(...t1); ctx.lineTo(...t2); ctx.lineTo(...t3); ctx.lineTo(...t4); ctx.closePath(); ctx.fill();
+        if (ol) {
+          ctx.strokeStyle = ol; ctx.lineWidth = Math.max(1, Z * 0.38);
+          ctx.beginPath();
+          ctx.moveTo(...c4); ctx.lineTo(...c1); ctx.lineTo(...c2); ctx.lineTo(...t2); ctx.lineTo(...t3); ctx.lineTo(...t4); ctx.closePath();
+          ctx.moveTo(...c1); ctx.lineTo(...t1); ctx.moveTo(...t1); ctx.lineTo(...t2); ctx.moveTo(...t1); ctx.lineTo(...t4);
+          ctx.stroke();
+        }
+        return { c1, c2, t1, t2 };
+      }
+      function faceR(b, u, v) {
+        const tx = b.t1[0] + (b.t2[0] - b.t1[0]) * u, ty = b.t1[1] + (b.t2[1] - b.t1[1]) * u;
+        const bx = b.c1[0] + (b.c2[0] - b.c1[0]) * u, by = b.c1[1] + (b.c2[1] - b.c1[1]) * u;
+        return [tx + (bx - tx) * v, ty + (by - ty) * v];
+      }
+      function drawUnit(t, P) {
+        ctx.clearRect(0, 0, W, H);
+        const bodyCols = P.body.map(css);
+        const glowS = P.glow.join(',');
+        const cx = W / 2, base = H * 0.78;
+        const hov = Math.sin(t / 620) * 1.3 * Z;
+        // anti-grav glow under the unit
+        const gl = ctx.createRadialGradient(cx, base + 2 * Z, 0, cx, base + 2 * Z, 15 * Z);
+        gl.addColorStop(0, 'rgba(' + glowS + ',0.55)');
+        gl.addColorStop(1, 'rgba(' + glowS + ',0)');
+        ctx.fillStyle = gl;
+        ctx.beginPath(); ctx.ellipse(cx, base + 2 * Z, 15 * Z, 6 * Z, 0, 0, 7); ctx.fill();
+        const bodyE = 16 + hov / Z;
+        // 4 swaying tentacles (back pair first, front pair after)
+        const T = [[-4.6, -0.4], [4.6, -0.4], [-2.1, 1.1], [2.1, 1.1]];
+        T.forEach((a, i) => {
+          for (let j = 0; j < 3; j++) {
+            const drift = Math.sin(t / 420 + i * 1.9 + j * 0.85) * (2 + j * 2.6);
+            const segE = bodyE - 5 - j * 4.4 + Math.sin(t / 300 + i) * 1.4;
+            const sx = cx + a[0] * Z + drift;
+            const sy = base + a[1] * Z * 0.5;
+            const sz = 1.7 - j * 0.22;
+            if (j === 2) cube(sx, sy, segE, sz, sz, 3.4, css(P.visor), bodyCols[0], bodyCols[1]);
+            else cube(sx, sy, segE, sz, sz, 4.6, bodyCols[0], bodyCols[1], bodyCols[2]);
+          }
+        });
+        // body
+        const b = cube(cx, base, bodyE, 5.5, 4.5, 8, bodyCols[0], bodyCols[1], bodyCols[2], DARK);
+        // chest light
+        const cp = faceR(b, 0.5, 0.4);
+        const cs2 = 1.9 * Z;
+        ctx.fillStyle = Math.sin(t / 500) > -0.3 ? css(P.visor) : '#222';
+        ctx.fillRect(cp[0] - cs2 / 2, cp[1] - cs2 / 2, cs2, cs2);
+        // white head stack
+        const hE = bodyE + 8;
+        const hb = cube(cx, base, hE, 7, 7, 12, '#f1f5f9', '#d8dde8', '#bcc2cf', DARK);
+        cube(cx, base, hE + 12, 4.5, 4.5, 6, '#f1f5f9', '#d8dde8', '#bcc2cf', DARK);
+        cube(cx, base, hE + 18, 2, 2, 4, '#e2e8f0', '#cbd5e1', '#b4bccc');
+        // big round eye (follows palette)
+        const ep = faceR(hb, 0.5, 0.45);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(ep[0], ep[1], 3 * Z, 0, 7); ctx.fill();
+        ctx.fillStyle = css(P.visor);
+        ctx.beginPath(); ctx.arc(ep[0], ep[1], 2 * Z, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(ep[0] - 0.75 * Z, ep[1] - 0.75 * Z, 0.66 * Z, 0, 7); ctx.fill();
+        // eye glow halo
+        const eg = ctx.createRadialGradient(ep[0], ep[1], 0, ep[0], ep[1], 5 * Z);
+        eg.addColorStop(0, 'rgba(' + glowS + ',0.35)');
+        eg.addColorStop(1, 'rgba(' + glowS + ',0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(ep[0], ep[1], 5 * Z, 0, 7); ctx.fill();
+      }
+      function loop(t) {
+        const P = pal(t);
+        // the whole hero "vibe" follows the unit color
+        document.documentElement.style.setProperty('--vibe-rgb', P.glow.join(','));
+        ctx = heroCtx; W = heroCv.width; H = heroCv.height; Z = 5.4;
+        drawUnit(t, P);
+        if (bootCtx) {
+          ctx = bootCtx; W = bootCv2.width; H = bootCv2.height; Z = 2.3;
+          drawUnit(t, P);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+
+    // Spawn floating particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (8 + Math.random() * 12) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+      container.appendChild(p);
+    }
+
+    // Boot sequence when entering VONTRA SYSTEM
+    const bootLines = [
+      'establishing uplink to machine city...',
+      '<span class="ok">[OK]</span> solana rpc node connected',
+      '<span class="ok">[OK]</span> agent kernel loaded',
+      '<span class="ok">[OK]</span> on-chain grid synchronized',
+      'launching VONTRA WORLD...'
+    ];
+
+    document.getElementById('system-btn').addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = this.href;
+      const overlay = document.getElementById('boot-overlay');
+      const fill = document.getElementById('boot-fill');
+      const log = document.getElementById('boot-log');
+      overlay.classList.add('active');
+
+      let progress = 0;
+      const tick = setInterval(() => {
+        progress = Math.min(100, progress + 4 + Math.random() * 9);
+        fill.style.width = progress + '%';
+        if (progress >= 100) clearInterval(tick);
+      }, 140);
+
+      bootLines.forEach((line, i) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.innerHTML = '&gt; ' + line;
+          log.appendChild(div);
+        }, 280 + i * 420);
+      });
+
+      setTimeout(() => { window.location.href = target; }, 2600);
+    });
+  </script>
+</body>
+</html>
